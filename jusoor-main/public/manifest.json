@@ -1,0 +1,16 @@
+{
+  "name": "Jusoor — جسور",
+  "short_name": "Jusoor",
+  "description": "Real-time sign language and speech translation for deaf and mute users.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5fafe",
+  "theme_color": "#1aa3e0",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

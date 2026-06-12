@@ -1,0 +1,16 @@
+# Jusoor — جسور
+
+> A real-time sign language and speech translation platform that bridges communication between deaf and hearing users on mobile and desktop.
+
+Jusoor uses on-device AI (MediaPipe Hands for sign recognition and the Web Speech API for speech-to-text) and WebRTC (PeerJS) for peer-to-peer video calls. The UI is Arabic-first (RTL) and emphasizes visual alerts over audio for accessibility.
+
+## Pages
+
+- [Home](/): Overview of Jusoor, features, and how it works.
+- [About](/about): How the platform works, the technology behind it, and the guided product tour.
+- [Test](/test): Try sign-language and speech recognition in a sandbox — no account needed.
+
+## Optional
+
+- [Login](/login): Sign in to an existing Jusoor account.
+- [Register](/register): Create a new Jusoor account.
