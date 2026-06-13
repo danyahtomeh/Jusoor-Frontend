@@ -3,13 +3,11 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import RemoteVideo from "@/components/RemoteVideo";
-import GestureEngine from "@/components/GestureEngine";
 import SpeechToText from "@/components/SpeechToText";
 import STTLangPicker from "@/components/STTLangPicker";
 import ChatPanel from "@/components/ChatPanel";
 import { TranscriptOverlay, type TranscriptItem, detectLang } from "@/components/TranscriptOverlay";
 import { Phone, PhoneOff, MicOff, Mic, MessageSquare, Copy, Check, Users, Wifi, WifiOff, AlertTriangle, Clock, Hand, Radio } from "lucide-react";
-import { generateRoomId } from "@/lib/room";
 import { usePeerConnection } from "@/hooks/usePeerConnection";
 import { useT } from "@/lib/i18n";
 // chat store no longer used here — call captions are intentionally not persisted to chat
@@ -24,7 +22,7 @@ const CallPage = () => {
   const navigate = useNavigate();
   const { lang, dir } = useT();
   const ar = lang === "ar";
-  const [roomId] = useState(() => paramRoomId || generateRoomId());
+  const [roomId] = useState(() => paramRoomId || "");
 
   const [isInCall, setIsInCall] = useState(() => {
     // Auto-start when caller initiated a direct call to an available contact,
@@ -57,7 +55,7 @@ const CallPage = () => {
     } catch { return "deaf"; }
   })();
 
-  const signRecognitionActive = isInCall && userType === "deaf";
+  
   const speechRecognitionActive = isInCall && userType === "regular" && !isMuted;
 
   // Sign→Speech: only meaningful for hearing users hearing the deaf peer's signs.
@@ -125,15 +123,6 @@ const CallPage = () => {
     onData: handleRemoteData,
   });
 
-  const handleGesture = useCallback((gesture: string) => {
-    const lang = detectLang(gesture);
-    setTranscript((prev) => {
-      const last = prev[prev.length - 1];
-      if (last?.type === "sign" && last.from === "me" && last.text === gesture) return prev;
-      return [...prev, { type: "sign", text: gesture, lang, from: "me", author: meLabel, timestamp: Date.now() }];
-    });
-    sendData({ kind: "transcript", type: "sign", text: gesture, lang, interim: false });
-  }, [meLabel, sendData]);
 
   const handleSpeech = useCallback((text: string, isFinal: boolean) => {
     const lang = detectLang(text);
@@ -253,11 +242,17 @@ const CallPage = () => {
               </div>
               <div className="bg-secondary rounded-2xl p-4 border border-border space-y-3">
                 <p className="text-xs sm:text-sm text-muted-foreground">{ar ? "كود الغرفة" : "Room code"}</p>
-                <p className="text-3xl sm:text-4xl font-mono font-bold tracking-[0.25em] text-foreground" dir="ltr">{roomId}</p>
-                <Button variant="outline" onClick={copyCode} className="rounded-xl gap-2 w-full">
-                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  {copied ? (ar ? "تم نسخ الكود!" : "Code copied!") : (ar ? "نسخ الكود" : "Copy code")}
-                </Button>
+                {roomId ? (
+                  <>
+                    <p className="text-3xl sm:text-4xl font-mono font-bold tracking-[0.25em] text-foreground" dir="ltr">{roomId}</p>
+                    <Button variant="outline" onClick={copyCode} className="rounded-xl gap-2 w-full">
+                      {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                      {copied ? (ar ? "تم نسخ الكود!" : "Code copied!") : (ar ? "نسخ الكود" : "Copy code")}
+                    </Button>
+                  </>
+                ) : (
+                  <p className="text-sm text-muted-foreground">{ar ? "سيوفر الخادم كود الغرفة" : "Server will provide room code"}</p>
+                )}
               </div>
               {cameraError && (
                 <div className="bg-destructive/10 text-destructive rounded-2xl p-3 text-sm flex items-center gap-2 justify-center">
@@ -279,8 +274,6 @@ const CallPage = () => {
           /* Desktop: two videos side-by-side on top, transcript at full width below.
              Mobile: single remote video with a floating PiP + bottom transcript sheet. */
           <div className="flex-1 min-h-0 flex flex-col gap-2 sm:gap-3 p-2 sm:p-3">
-            {/* Detect only the input mode relevant to this account type. */}
-            <GestureEngine onGesture={handleGesture} active={signRecognitionActive} stream={localStream} />
             <div className="hidden">
               <SpeechToText onTranscript={handleSpeech} active={speechRecognitionActive} recognitionLang={sttLang} />
             </div>
